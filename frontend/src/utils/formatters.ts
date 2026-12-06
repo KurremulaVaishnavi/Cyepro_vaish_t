@@ -35,7 +35,7 @@ export function extractErrorMessage(err: unknown, fallback = "An unexpected erro
       }
     }
     if (maybeAxios.response?.status === 500 || maybeAxios.response?.status === 502) {
-      return "Backend server could not be reached or encountered a server error. Make sure the FastAPI backend is running on port 8000.";
+      return "Unable to reach the backend server or it is waking up. Please wait a few seconds and try again.";
     }
     if (maybeAxios.message) {
       return maybeAxios.message;

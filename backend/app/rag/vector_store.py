@@ -181,5 +181,47 @@ class VectorStoreManager:
                 if doc.metadata.get("user_id") == user_id
             )
 
+    def ensure_user_index_from_db(self, db: Any, user_id: int) -> None:
+        """
+        Rebuild FAISS vectors from PostgreSQL DocumentChunk rows if the local FAISS
+        index was cleared (e.g., on ephemeral free-tier container restart).
+        """
+        if self.total_vectors_for_user(user_id) > 0:
+            return
+        from app.models.document import Document, DocumentChunk
+
+        rows = (
+            db.query(DocumentChunk, Document)
+            .join(Document, DocumentChunk.document_id == Document.id)
+            .filter(
+                Document.user_id == user_id,
+                Document.processing_status == "Completed",
+            )
+            .order_by(Document.id.asc(), DocumentChunk.chunk_index.asc())
+            .all()
+        )
+        if not rows:
+            return
+
+        texts: List[str] = []
+        metadatas: List[Dict[str, Any]] = []
+        ids: List[str] = []
+        for chunk, doc in rows:
+            texts.append(chunk.chunk_text)
+            ids.append(chunk.vector_reference)
+            metadatas.append(
+                {
+                    "document_id": doc.id,
+                    "user_id": doc.user_id,
+                    "document_name": doc.document_name,
+                    "vehicle_model": doc.vehicle_model,
+                    "model_year": doc.model_year or "Unspecified",
+                    "page_number": chunk.page_number,
+                    "chunk_index": chunk.chunk_index,
+                    "vector_reference": chunk.vector_reference,
+                }
+            )
+        self.add_document_chunks(texts=texts, metadatas=metadatas, ids=ids)
+
 
 vector_store_manager = VectorStoreManager()

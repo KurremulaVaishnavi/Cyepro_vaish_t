@@ -15,7 +15,7 @@ def _build_engine():
     In development mode, if PostgreSQL is unreachable or unconfigured,
     fall back cleanly to a local SQLite database so signup/login never fail with HTTP 500.
     """
-    db_url = settings.DATABASE_URL
+    db_url = settings.normalized_database_url
     if db_url.startswith("sqlite"):
         return create_engine(db_url, connect_args={"check_same_thread": False})
 

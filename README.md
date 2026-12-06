@@ -132,6 +132,22 @@ cd backend
 
 ---
 
+## Cloud Deployment (Vercel + Render)
+
+### 1. Backend + PostgreSQL on Render (`render.yaml`)
+1. Connect your GitHub repository (`KurremulaVaishnavi/Cyepro_vaish_t`) in [Render](https://dashboard.render.com) using **New > Blueprint** (auto-detects `render.yaml`).
+2. Render creates `hyundai-ai-db` (PostgreSQL) and `hyundai-ai-backend` (FastAPI Python 3.11 service).
+3. Enter your `GROQ_API_KEY` when prompted.
+4. After deployment, note your backend URL (e.g., `https://hyundai-ai-backend.onrender.com`). Swagger UI is at `/docs`.
+
+### 2. Frontend on Vercel (`frontend/vercel.json`)
+1. Import `KurremulaVaishnavi/Cyepro_vaish_t` in [Vercel](https://vercel.com/new) with **Root Directory** set to `frontend`, **Build Command** `npm run build`, and **Output Directory** `dist`.
+2. Add Environment Variable:
+   - `VITE_API_BASE_URL=https://<your-render-backend>.onrender.com/api`
+3. Deploy — `frontend/vercel.json` handles SPA client-side routing rewrites automatically.
+
+---
+
 ## Demo Video Recording Checklist
 1. **Authentication**: Register a new user, sign out, and sign back in.
 2. **Document Upload & Indexing**: Upload official PDF brochures for Hyundai Alcazar, Creta, i20, and Aura; show auto-detected vehicle models and `Completed` badges.

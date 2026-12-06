@@ -90,6 +90,7 @@ def ask_hyundai_assistant(
         )
         citations: List[SourceCitation] = []
     else:
+        vector_store_manager.ensure_user_index_from_db(db=db, user_id=user_id)
         k_val = top_k or settings.RAG_TOP_K
         retrieved, missing_models = retrieve_relevant_context(
             vector_manager=vector_store_manager,
