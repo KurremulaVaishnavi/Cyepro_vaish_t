@@ -3,35 +3,52 @@ import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from fastembed import TextEmbedding
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document as LCDocument
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_core.embeddings import Embeddings
 
 from app.core.config import settings
 
 
+class FastEmbedHuggingFaceEmbeddings(Embeddings):
+    """
+    Lightweight ONNX-backed HuggingFace sentence-transformers/all-MiniLM-L6-v2 embeddings.
+    Avoids PyTorch memory overhead so free-tier cloud containers (512 MB RAM) never OOM.
+    """
+
+    def __init__(self, model_name: str) -> None:
+        self.model = TextEmbedding(model_name=model_name)
+
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        if not texts:
+            return []
+        return [vec.tolist() for vec in self.model.embed(texts)]
+
+    def embed_query(self, text: str) -> List[float]:
+        return next(self.model.embed([text])).tolist()
+
+
 class VectorStoreManager:
     """
-    Persistent FAISS vector store manager using HuggingFace sentence-transformers.
+    Persistent FAISS vector store manager using HuggingFace sentence-transformers (ONNX).
     Maintains document_id, user_id, vehicle_model, model_year, and page_number metadata.
     """
 
     def __init__(self) -> None:
         self._lock = threading.RLock()
-        self._embeddings: Optional[HuggingFaceEmbeddings] = None
+        self._embeddings: Optional[Embeddings] = None
         self._store: Optional[FAISS] = None
 
     @property
     def index_dir(self) -> Path:
         return settings.vector_store_path / "faiss_index"
 
-    def get_embeddings(self) -> HuggingFaceEmbeddings:
+    def get_embeddings(self) -> Embeddings:
         with self._lock:
             if self._embeddings is None:
-                self._embeddings = HuggingFaceEmbeddings(
-                    model_name=settings.EMBEDDING_MODEL,
-                    model_kwargs={"device": settings.EMBEDDING_DEVICE},
-                    encode_kwargs={"normalize_embeddings": True},
+                self._embeddings = FastEmbedHuggingFaceEmbeddings(
+                    model_name=settings.EMBEDDING_MODEL
                 )
             return self._embeddings
 
@@ -89,7 +106,6 @@ class VectorStoreManager:
 
             ids_to_delete = list(vector_ids)
             if not ids_to_delete and document_id is not None:
-                # Fallback scan docstore by document_id metadata
                 for vid, doc in list(store.docstore._dict.items()):
                     if doc.metadata.get("document_id") == document_id:
                         ids_to_delete.append(vid)
@@ -103,7 +119,6 @@ class VectorStoreManager:
 
             remaining = len(store.docstore._dict) - len(existing_ids)
             if remaining <= 0:
-                # Remove index completely when empty
                 self._store = None
                 if self.index_dir.exists():
                     shutil.rmtree(self.index_dir, ignore_errors=True)
@@ -158,7 +173,6 @@ class VectorStoreManager:
                         return False
                 return True
 
-            # Fetch a wider candidate pool so post-filtering works accurately in FAISS
             total_docs = len(store.docstore._dict)
             fetch_k = min(total_docs, max(k * 6, 40))
 
