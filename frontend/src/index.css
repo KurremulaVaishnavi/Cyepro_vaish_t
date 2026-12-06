@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Markdown & comparison table styling inside AI Assistant responses */
+.hyundai-markdown h1,
+.hyundai-markdown h2,
+.hyundai-markdown h3 {
+  color: #1f3a3d;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.hyundai-markdown h1 {
+  font-size: 1.15rem;
+}
+
+.hyundai-markdown h2 {
+  font-size: 1.02rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.25rem;
+}
+
+.hyundai-markdown h3 {
+  font-size: 0.95rem;
+}
+
+.hyundai-markdown p {
+  margin-bottom: 0.6rem;
+  line-height: 1.6;
+}
+
+.hyundai-markdown ul,
+.hyundai-markdown ol {
+  margin-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.hyundai-markdown ul {
+  list-style-type: disc;
+}
+
+.hyundai-markdown ol {
+  list-style-type: decimal;
+}
+
+.hyundai-markdown li {
+  margin-bottom: 0.25rem;
+  line-height: 1.55;
+}
+
+.hyundai-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85rem 0;
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.hyundai-markdown thead {
+  background-color: #1f3a3d;
+  color: #ffffff;
+}
+
+.hyundai-markdown th,
+.hyundai-markdown td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+
+.hyundai-markdown tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.hyundai-markdown code {
+  background-color: #f1f5f9;
+  color: #002c5f;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.84em;
+}
